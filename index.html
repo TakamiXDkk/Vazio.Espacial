@@ -1,255 +1,4 @@
-```css
-/* Continuação do CSS */
-
-#painelAdmin {
-    display:none; position:fixed; inset:0; width:100%; min-height:100vh;
-    min-height:100dvh; background:#484848; color:#e0c17c;
-    flex-direction:column; align-items:center; gap:22px;
-    padding:30px 18px; overflow-y:auto;
-}
-.admin-conteudo { width:min(850px,100%); display:flex; flex-direction:column; gap:16px; }
-.admin-titulo { color:#c19b58; font:normal clamp(28px,5vw,48px) Georgia,serif; text-align:center; }
-.admin-card { border:1px solid #a9823f; background:rgba(0,0,0,.15); padding:18px; display:flex; flex-direction:column; gap:12px; }
-.admin-card label { color:#e0c17c; font-size:13px; letter-spacing:1px; }
-.admin-card input:not([type=checkbox]), .admin-card textarea {
-    width:100%; padding:12px; background:#3e3e3e; color:white;
-    border:1px solid #987538; outline:none; font:15px Arial,sans-serif;
-}
-.admin-card textarea { min-height:120px; resize:vertical; }
-.admin-linha { display:flex; gap:12px; flex-wrap:wrap; }
-.admin-linha > * { flex:1; min-width:150px; }
-.admin-check { display:flex; align-items:center; gap:9px; }
-.admin-item { border:1px solid #806536; padding:14px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-.admin-item small { display:block; color:#c9b17f; margin-top:5px; }
-.admin-acoes { display:flex; gap:8px; }
-.admin-acoes button, .admin-botao {
-    padding:11px 15px; background:transparent; border:1px solid #a9823f;
-    color:#e0c17c; cursor:pointer; letter-spacing:1px;
-}
-.admin-acoes button:hover, .admin-botao:hover { background:#a9823f; color:#17130c; }
-.admin-status { min-height:20px; color:#e5c98f; font-size:14px; line-height:1.5; }
-.admin-imagem-atual { max-width:180px; max-height:120px; object-fit:contain; }
-@media(max-width:600px) { #painelAdmin { padding:22px 12px; } .admin-card { padding:13px; } }
-
-</style>
-</head>
-
-<body>
-
-<!-- PRIMEIRA PÁGINA -->
-
-<section id="inicio">
-    <img src="./fundo.png" alt="Fundo">
-
-    <button type="button" onclick="abrirLogin()">
-        PROCURAR ANOMALIA
-    </button>
-</section>
-
-<!-- SEGUNDA PÁGINA -->
-
-<section id="login">
-
-    <div class="linha"></div>
-
-    <h1 class="titulo">𝕆ℝ𝔻𝕆 ℂ𝕆ℕ𝕊𝕋𝔼𝕃𝕃𝔸𝕋𝕀𝕆</h1>
-
-    <div class="linha"></div>
-
-    <div class="campos">
-
-        <input type="text" id="username"
-            placeholder="Username" maxlength="30"
-            autocomplete="nickname">
-
-        <input type="email" id="email"
-            placeholder="E-mail" autocomplete="email">
-
-        <input type="password" id="senhaAdmin"
-            placeholder="SENHA ADMINISTRATIVA (OPCIONAL)"
-            autocomplete="off">
-
-        <button id="botaoCadastro" type="button"
-            onclick="cadastrar()">
-            CADASTRAR
-        </button>
-
-    </div>
-
-    <p id="mensagem"></p>
-
-</section>
-
-<!-- TERCEIRA PÁGINA -->
-
-<section id="menu">
-
-    <div class="linha"></div>
-
-    <h1 class="titulo-menu">
-        𝔸ℕ𝕆𝕄𝔸𝕃𝕀𝔸 𝔼ℕℂ𝕆ℕ𝕋ℝ𝔸𝔻𝔸
-    </h1>
-
-    <div class="linha"></div>
-
-    <div class="botoes-menu">
-
-        <button class="botao-menu"
-            onclick="mostrarAviso('A investigação ainda está sendo preparada.')">
-            INVESTIGAR ANOMALIA
-        </button>
-
-        <button class="botao-menu"
-            type="button"
-            onclick="abrirRegras()">
-            REGRAS E INFORMAÇÕES
-        </button>
-
-        <button class="botao-menu"
-            onclick="abrirInvestigadores()">
-            INVESTIGADORES REGISTRADOS
-        </button>
-
-        <button class="botao-menu" id="botaoPainelAdmin"
-            type="button" style="display:none" onclick="abrirPainelAdmin()">
-            PAINEL ADMINISTRATIVO
-        </button>
-
-        <button class="botao-menu"
-            type="button"
-            onclick="voltarCadastro()">
-            VOLTAR AO CADASTRO
-        </button>
-
-    </div>
-
-    <p id="avisoMenu"></p>
-
-</section>
-
-<!-- QUARTA PÁGINA -->
-
-<section id="investigadores">
-
-    <div class="linha"></div>
-
-    <h1 class="titulo-investigadores">
-        INVESTIGADORES REGISTRADOS
-    </h1>
-
-    <div class="linha"></div>
-
-    <div id="listaInvestigadores"></div>
-
-    <p id="mensagemInvestigadores">
-        Carregando investigadores...
-    </p>
-
-    <button class="botao-menu"
-        style="width:min(300px,85%)"
-        onclick="voltarMenu()">
-        VOLTAR AO MENU
-    </button>
-
-</section>
-
-<!-- QUINTA PÁGINA - IMAGEM DAS REGRAS -->
-
-<section id="regras">
-
-    <img
-        id="imagemRegras"
-        src="./regras.png"
-        alt="Regulamento e informações do Vazio Espacial"
-    >
-
-    <button class="botao-menu"
-        type="button"
-        onclick="voltarMenu()">
-        VOLTAR AO MENU
-    </button>
-
-</section>
-
-<!-- PAINEL ADMINISTRATIVO -->
-
-<section id="painelAdmin">
-
-    <div class="linha"></div>
-    <h1 class="admin-titulo">PAINEL ADMINISTRATIVO</h1>
-    <div class="linha"></div>
-
-    <div class="admin-conteudo">
-
-        <div class="admin-card">
-            <h2 id="tituloFormularioAdmin">Novo enigma</h2>
-
-            <label for="enigmaTitulo">TÍTULO</label>
-            <input id="enigmaTitulo" type="text" maxlength="120"
-                placeholder="Ex.: Enigma 01">
-
-            <label for="enigmaEnunciado">ENUNCIADO</label>
-            <textarea id="enigmaEnunciado"
-                placeholder="Escreva o enigma aqui..."></textarea>
-
-            <label for="enigmaResposta">RESPOSTA CORRETA</label>
-            <input id="enigmaResposta" type="text"
-                placeholder="Resposta (não ficará pública)">
-
-            <div class="admin-linha">
-                <div>
-                    <label for="enigmaOrdem">ORDEM</label>
-                    <input id="enigmaOrdem" type="number" min="0" step="1" value="1">
-                </div>
-                <label class="admin-check">
-                    <input id="enigmaPublicado" type="checkbox">
-                    Publicar imediatamente
-                </label>
-            </div>
-
-            <label for="enigmaImagem">IMAGEM (OPCIONAL)</label>
-            <input id="enigmaImagem" type="file" accept="image/*">
-            <img id="enigmaImagemAtual" class="admin-imagem-atual"
-                alt="Imagem atual" style="display:none">
-
-            <div class="admin-linha">
-                <button class="admin-botao" type="button"
-                    onclick="salvarEnigma()">SALVAR ENIGMA</button>
-                <button class="admin-botao" type="button"
-                    onclick="limparFormularioEnigma()">LIMPAR</button>
-            </div>
-            <p id="statusAdmin" class="admin-status"></p>
-        </div>
-
-        <div class="admin-card">
-            <h2>Enigmas cadastrados</h2>
-            <div id="listaAdminEnigmas">Carregando...</div>
-        </div>
-
-        <button class="admin-botao" type="button"
-            onclick="voltarMenu()">VOLTAR AO MENU</button>
-
-    </div>
-</section>
-
-<script type="module">
-
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-const SUPABASE_URL =
-'https://edbpmnsoolqfuxqzsguu.supabase.co';
-
-const SUPABASE_KEY =
-'sb_publishable_jg8_p1uy4CjVPQQPJM95BQ_ORayHJPT';
-
-const supabase = createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-const CHAVE_TEMPORARIA_ADMIN = "vazio_admin_pendente";
-    <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -604,37 +353,152 @@ body {
     }
 }
 
-
 /* PAINEL ADMINISTRATIVO */
+
 #painelAdmin {
-    display:none; position:fixed; inset:0; width:100%; min-height:100vh;
-    min-height:100dvh; background:#484848; color:#e0c17c;
-    flex-direction:column; align-items:center; gap:22px;
-    padding:30px 18px; overflow-y:auto;
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background: #484848;
+    color: #e0c17c;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: 30px 18px;
+    overflow-y: auto;
 }
-.admin-conteudo { width:min(850px,100%); display:flex; flex-direction:column; gap:16px; }
-.admin-titulo { color:#c19b58; font:normal clamp(28px,5vw,48px) Georgia,serif; text-align:center; }
-.admin-card { border:1px solid #a9823f; background:rgba(0,0,0,.15); padding:18px; display:flex; flex-direction:column; gap:12px; }
-.admin-card label { color:#e0c17c; font-size:13px; letter-spacing:1px; }
-.admin-card input:not([type=checkbox]), .admin-card textarea {
-    width:100%; padding:12px; background:#3e3e3e; color:white;
-    border:1px solid #987538; outline:none; font:15px Arial,sans-serif;
+
+.admin-conteudo {
+    width: min(850px, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
-.admin-card textarea { min-height:120px; resize:vertical; }
-.admin-linha { display:flex; gap:12px; flex-wrap:wrap; }
-.admin-linha > * { flex:1; min-width:150px; }
-.admin-check { display:flex; align-items:center; gap:9px; }
-.admin-item { border:1px solid #806536; padding:14px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-.admin-item small { display:block; color:#c9b17f; margin-top:5px; }
-.admin-acoes { display:flex; gap:8px; }
-.admin-acoes button, .admin-botao {
-    padding:11px 15px; background:transparent; border:1px solid #a9823f;
-    color:#e0c17c; cursor:pointer; letter-spacing:1px;
+
+.admin-titulo {
+    color: #c19b58;
+    font: normal clamp(28px, 5vw, 48px) Georgia, serif;
+    text-align: center;
 }
-.admin-acoes button:hover, .admin-botao:hover { background:#a9823f; color:#17130c; }
-.admin-status { min-height:20px; color:#e5c98f; font-size:14px; line-height:1.5; }
-.admin-imagem-atual { max-width:180px; max-height:120px; object-fit:contain; }
-@media(max-width:600px) { #painelAdmin { padding:22px 12px; } .admin-card { padding:13px; } }
+
+.admin-card {
+    border: 1px solid #a9823f;
+    background: rgba(0,0,0,.15);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.admin-card label {
+    color: #e0c17c;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.admin-card input:not([type=checkbox]),
+.admin-card textarea {
+    width: 100%;
+    padding: 12px;
+    background: #3e3e3e;
+    color: white;
+    border: 1px solid #987538;
+    outline: none;
+    font: 15px Arial, sans-serif;
+}
+
+.admin-card textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.admin-linha {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.admin-linha > * {
+    flex: 1;
+    min-width: 150px;
+}
+
+.admin-check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.admin-item {
+    border: 1px solid #806536;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.admin-item small {
+    display: block;
+    color: #c9b17f;
+    margin-top: 5px;
+}
+
+.admin-acoes {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-acoes button,
+.admin-botao {
+    padding: 11px 15px;
+    background: transparent;
+    border: 1px solid #a9823f;
+    color: #e0c17c;
+    cursor: pointer;
+    letter-spacing: 1px;
+}
+
+.admin-acoes button:hover,
+.admin-botao:hover {
+    background: #a9823f;
+    color: #17130c;
+}
+
+.admin-status {
+    min-height: 20px;
+    color: #e5c98f;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.admin-imagem-atual {
+    max-width: 180px;
+    max-height: 120px;
+    object-fit: contain;
+}
+
+@media (max-width: 600px) {
+    #painelAdmin {
+        padding: 22px 12px;
+    }
+
+    .admin-card {
+        padding: 13px;
+    }
+
+    .admin-acoes button {
+        font-size: 11px;
+        padding: 9px;
+    }
+}
 
 </style>
 </head>
@@ -692,7 +556,7 @@ body {
     <div class="linha"></div>
 
     <h1 class="titulo-menu">
-        𝔸ℕ𝕆𝕄𝔸𝕃𝕀𝔸 𝔼ℕℂ𝕆ℕ𝕋ℝ𝔸𝔻𝔸
+        𝔸𝕟𝕠𝕄𝔸𝕃𝕀𝔸 𝔼ℕℂ𝕆ℕ𝕋ℝ𝔸𝔻𝔸
     </h1>
 
     <div class="linha"></div>
@@ -781,12 +645,15 @@ body {
 <section id="painelAdmin">
 
     <div class="linha"></div>
+
     <h1 class="admin-titulo">PAINEL ADMINISTRATIVO</h1>
+
     <div class="linha"></div>
 
     <div class="admin-conteudo">
 
         <div class="admin-card">
+
             <h2 id="tituloFormularioAdmin">Novo enigma</h2>
 
             <label for="enigmaTitulo">TÍTULO</label>
@@ -804,8 +671,10 @@ body {
             <div class="admin-linha">
                 <div>
                     <label for="enigmaOrdem">ORDEM</label>
-                    <input id="enigmaOrdem" type="number" min="0" step="1" value="1">
+                    <input id="enigmaOrdem" type="number"
+                        min="0" step="1" value="1">
                 </div>
+
                 <label class="admin-check">
                     <input id="enigmaPublicado" type="checkbox">
                     Publicar imediatamente
@@ -814,27 +683,45 @@ body {
 
             <label for="enigmaImagem">IMAGEM (OPCIONAL)</label>
             <input id="enigmaImagem" type="file" accept="image/*">
-            <img id="enigmaImagemAtual" class="admin-imagem-atual"
-                alt="Imagem atual" style="display:none">
+
+            <img id="enigmaImagemAtual"
+                class="admin-imagem-atual"
+                alt="Imagem atual"
+                style="display:none">
 
             <div class="admin-linha">
                 <button class="admin-botao" type="button"
-                    onclick="salvarEnigma()">SALVAR ENIGMA</button>
+                    onclick="salvarEnigma()">
+                    SALVAR ENIGMA
+                </button>
+
                 <button class="admin-botao" type="button"
-                    onclick="limparFormularioEnigma()">LIMPAR</button>
+                    onclick="limparFormularioEnigma()">
+                    LIMPAR
+                </button>
             </div>
+
             <p id="statusAdmin" class="admin-status"></p>
+
         </div>
 
         <div class="admin-card">
+
             <h2>Enigmas cadastrados</h2>
-            <div id="listaAdminEnigmas">Carregando...</div>
+
+            <div id="listaAdminEnigmas">
+                Carregando...
+            </div>
+
         </div>
 
         <button class="admin-botao" type="button"
-            onclick="voltarMenu()">VOLTAR AO MENU</button>
+            onclick="voltarMenu()">
+            VOLTAR AO MENU
+        </button>
 
     </div>
+
 </section>
 
 <script type="module">
@@ -854,14 +741,272 @@ const supabase = createClient(
 );
 
 const CHAVE_TEMPORARIA_ADMIN = "vazio_admin_pendente";
-    /* =========================================
-   GERENCIAMENTO DE ENIGMAS - ADMIN
+
+/* NAVEGAÇÃO */
+
+function mostrarPagina(pagina) {
+
+    document.getElementById("inicio").style.display = "none";
+    document.getElementById("login").style.display = "none";
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("investigadores").style.display = "none";
+    document.getElementById("regras").style.display = "none";
+    document.getElementById("painelAdmin").style.display = "none";
+
+    document.getElementById(pagina).style.display = "flex";
+}
+
+/* VERIFICAR PERMISSÃO DE ADMINISTRADOR */
+
+async function atualizarAcessoAdmin() {
+
+    const botao = document.getElementById("botaoPainelAdmin");
+
+    const { data: sessao } = await supabase.auth.getSession();
+
+    if (!sessao.session) {
+        botao.style.display = "none";
+        return false;
+    }
+
+    const { data, error } = await supabase.rpc("is_admin");
+
+    if (error) {
+        console.error("Erro ao verificar administrador:", error);
+        botao.style.display = "none";
+        return false;
+    }
+
+    const autorizado = data === true;
+
+    botao.style.display = autorizado ? "block" : "none";
+
+    return autorizado;
+}
+
+/* ABRIR CADASTRO */
+
+window.abrirLogin = async function() {
+
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) {
+        mostrarPagina("login");
+        return;
+    }
+
+    if (data.session) {
+        mostrarPagina("menu");
+        await atualizarAcessoAdmin();
+    } else {
+        mostrarPagina("login");
+    }
+
+};
+
+/* VOLTAR AO CADASTRO */
+
+window.voltarCadastro = function() {
+
+    mostrarPagina("login");
+
+    document.getElementById("avisoMenu").textContent = "";
+
+};
+
+/* AVISOS DO MENU */
+
+window.mostrarAviso = function(texto) {
+    document.getElementById("avisoMenu").textContent = texto;
+};
+
+/* ABRIR IMAGEM DAS REGRAS */
+
+window.abrirRegras = function() {
+    mostrarPagina("regras");
+};
+
+/* CADASTRO */
+
+window.cadastrar = async function() {
+
+    const username = document.getElementById("username").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const senhaAdmin = document.getElementById("senhaAdmin").value;
+
+    const mensagem = document.getElementById("mensagem");
+    const botao = document.getElementById("botaoCadastro");
+
+    mensagem.style.color = "white";
+
+    if (!username || !email) {
+        mensagem.textContent = "Preencha o Username e o E-mail.";
+        return;
+    }
+
+    if (username.length < 3) {
+        mensagem.textContent = "O Username precisa ter pelo menos 3 caracteres.";
+        return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        mensagem.textContent = "Digite um endereço de e-mail válido.";
+        return;
+    }
+
+    botao.disabled = true;
+    botao.textContent = "ENVIANDO...";
+    mensagem.textContent = "";
+
+    try {
+
+        if (senhaAdmin.trim() !== "") {
+            sessionStorage.setItem(CHAVE_TEMPORARIA_ADMIN, senhaAdmin);
+        } else {
+            sessionStorage.removeItem(CHAVE_TEMPORARIA_ADMIN);
+        }
+
+        const { error } = await supabase.auth.signInWithOtp({
+
+            email: email,
+
+            options: {
+                emailRedirectTo:
+                    window.location.origin + window.location.pathname,
+
+                data: {
+                    username: username
+                },
+
+                shouldCreateUser: true
+            }
+
+        });
+
+        if (error) {
+            throw error;
+        }
+
+        mensagem.textContent =
+            "Enviamos um link de confirmação para seu e-mail. Abra o link neste mesmo navegador para concluir o cadastro.";
+
+        mensagem.style.color = "#e5c98f";
+
+        document.getElementById("senhaAdmin").value = "";
+
+    } catch (error) {
+
+        console.error(error);
+
+        sessionStorage.removeItem(CHAVE_TEMPORARIA_ADMIN);
+
+        mensagem.textContent =
+            "Não foi possível realizar o cadastro: " + error.message;
+
+        mensagem.style.color = "#ffaaaa";
+
+    } finally {
+
+        botao.disabled = false;
+        botao.textContent = "CADASTRAR";
+
+    }
+
+};
+
+/* VALIDAR SENHA ADMINISTRATIVA */
+
+async function validarSenhaAdministrativa() {
+
+    const senha = sessionStorage.getItem(CHAVE_TEMPORARIA_ADMIN);
+
+    if (!senha) {
+        return "normal";
+    }
+
+    sessionStorage.removeItem(CHAVE_TEMPORARIA_ADMIN);
+
+    const { data, error } = await supabase.rpc(
+        "claim_admin",
+        { p_password: senha }
+    );
+
+    if (error) {
+        console.error("Erro ao validar senha administrativa:", error);
+        return "erro";
+    }
+
+    if (data === true) {
+        return "admin";
+    }
+
+    return "incorreta";
+}
+
+/* ABRIR INVESTIGADORES */
+
+window.abrirInvestigadores = async function() {
+
+    mostrarPagina("investigadores");
+
+    const lista = document.getElementById("listaInvestigadores");
+    const mensagem = document.getElementById("mensagemInvestigadores");
+
+    lista.innerHTML = "";
+    mensagem.textContent = "Carregando investigadores...";
+
+    try {
+
+        const { data, error } = await supabase
+            .from("investigadores_publicos")
+            .select("username")
+            .order("username", { ascending: true });
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || data.length === 0) {
+            mensagem.textContent = "Nenhum investigador registrado ainda.";
+            return;
+        }
+
+        data.forEach((investigador) => {
+
+            const item = document.createElement("div");
+
+            item.className = "investigador-item";
+            item.textContent = investigador.username;
+
+            lista.appendChild(item);
+
+        });
+
+        mensagem.textContent =
+            data.length + (data.length === 1
+                ? " investigador registrado."
+                : " investigadores registrados.");
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensagem.textContent =
+            "Não foi possível carregar os investigadores. Tente novamente.";
+
+    }
+
+};
+
+/* =========================================
+   PAINEL ADMINISTRATIVO - ENIGMAS
 ========================================= */
 
 let enigmaEmEdicao = null;
 let imagemAtualUrl = null;
 
 window.abrirPainelAdmin = async function() {
+
     const autorizado = await atualizarAcessoAdmin();
 
     if (!autorizado) {
@@ -870,10 +1015,13 @@ window.abrirPainelAdmin = async function() {
     }
 
     mostrarPagina("painelAdmin");
+
     await carregarEnigmasAdmin();
+
 };
 
 window.limparFormularioEnigma = function() {
+
     enigmaEmEdicao = null;
     imagemAtualUrl = null;
 
@@ -886,31 +1034,35 @@ window.limparFormularioEnigma = function() {
     document.getElementById("enigmaPublicado").checked = false;
     document.getElementById("enigmaImagemAtual").style.display = "none";
     document.getElementById("statusAdmin").textContent = "";
+
 };
 
 async function carregarEnigmasAdmin() {
+
     const lista = document.getElementById("listaAdminEnigmas");
+
     lista.textContent = "Carregando...";
 
     const { data, error } = await supabase
         .from("enigmas")
-        .select("id,titulo,enunciado,imagem_url,ordem,publicado,created_at")
+        .select("id,titulo,enunciado,imagem_url,ordem,publicado")
         .order("ordem", { ascending: true });
 
     if (error) {
         console.error(error);
-        lista.textContent = "Não foi possível carregar os enigmas: " + error.message;
+        lista.textContent = "Erro ao carregar: " + error.message;
         return;
     }
 
     lista.innerHTML = "";
 
-    if (!data.length) {
+    if (!data || data.length === 0) {
         lista.textContent = "Nenhum enigma cadastrado ainda.";
         return;
     }
 
-    data.forEach((enigma) => {
+    data.forEach(enigma => {
+
         const item = document.createElement("div");
         item.className = "admin-item";
 
@@ -944,11 +1096,15 @@ async function carregarEnigmasAdmin() {
 
         acoes.append(editar, publicar, excluir);
         item.append(info, acoes);
+
         lista.appendChild(item);
+
     });
+
 }
 
 async function editarEnigma(id) {
+
     const { data: enigma, error } = await supabase
         .from("enigmas")
         .select("id,titulo,enunciado,imagem_url,ordem,publicado")
@@ -964,9 +1120,9 @@ async function editarEnigma(id) {
         .from("enigmas_respostas")
         .select("resposta")
         .eq("enigma_id", id)
-        .single();
+        .maybeSingle();
 
-    if (erroResposta && erroResposta.code !== "PGRST116") {
+    if (erroResposta) {
         alert("Erro ao carregar resposta: " + erroResposta.message);
         return;
     }
@@ -977,7 +1133,8 @@ async function editarEnigma(id) {
     document.getElementById("tituloFormularioAdmin").textContent = "Editar enigma";
     document.getElementById("enigmaTitulo").value = enigma.titulo;
     document.getElementById("enigmaEnunciado").value = enigma.enunciado;
-    document.getElementById("enigmaResposta").value = resposta?.resposta || "";
+    document.getElementById("enigmaResposta").value =
+        resposta ? resposta.resposta : "";
     document.getElementById("enigmaOrdem").value = enigma.ordem;
     document.getElementById("enigmaPublicado").checked = enigma.publicado;
     document.getElementById("enigmaImagem").value = "";
@@ -998,23 +1155,27 @@ async function editarEnigma(id) {
         top: 0,
         behavior: "smooth"
     });
+
 }
 
 async function alternarPublicacao(id, publicado) {
+
     const { error } = await supabase
         .from("enigmas")
         .update({ publicado })
         .eq("id", id);
 
     if (error) {
-        alert("Não foi possível alterar publicação: " + error.message);
+        alert("Erro ao alterar publicação: " + error.message);
         return;
     }
 
     await carregarEnigmasAdmin();
+
 }
 
 async function excluirEnigma(id) {
+
     if (!confirm("Tem certeza de que deseja excluir este enigma? Esta ação não pode ser desfeita.")) {
         return;
     }
@@ -1025,7 +1186,7 @@ async function excluirEnigma(id) {
         .eq("id", id);
 
     if (error) {
-        alert("Não foi possível excluir: " + error.message);
+        alert("Erro ao excluir: " + error.message);
         return;
     }
 
@@ -1034,9 +1195,11 @@ async function excluirEnigma(id) {
     }
 
     await carregarEnigmasAdmin();
+
 }
 
 window.salvarEnigma = async function() {
+
     const status = document.getElementById("statusAdmin");
 
     const titulo = document.getElementById("enigmaTitulo").value.trim();
@@ -1047,13 +1210,13 @@ window.salvarEnigma = async function() {
     const arquivo = document.getElementById("enigmaImagem").files[0];
 
     if (!titulo || !enunciado || !resposta) {
-        status.textContent = "Preencha título, enunciado e resposta correta.";
+        status.textContent = "Preencha título, enunciado e resposta.";
         return;
     }
 
     if (!Number.isInteger(ordem) || ordem < 0) {
         status.textContent =
-            "A ordem precisa ser um número inteiro igual ou maior que zero.";
+            "A ordem deve ser um número inteiro igual ou maior que zero.";
         return;
     }
 
@@ -1062,7 +1225,9 @@ window.salvarEnigma = async function() {
     let imagemUrl = imagemAtualUrl;
 
     try {
+
         if (arquivo) {
+
             if (!arquivo.type.startsWith("image/")) {
                 throw new Error("Escolha um arquivo de imagem válido.");
             }
@@ -1071,7 +1236,8 @@ window.salvarEnigma = async function() {
                 throw new Error("A imagem deve ter no máximo 8 MB.");
             }
 
-            const extensao = (arquivo.name.split(".").pop() || "jpg")
+            const extensao =
+                (arquivo.name.split(".").pop() || "jpg")
                 .replace(/[^a-zA-Z0-9]/g, "");
 
             const caminho = crypto.randomUUID() + "." + extensao;
@@ -1094,6 +1260,7 @@ window.salvarEnigma = async function() {
                 .getPublicUrl(caminho);
 
             imagemUrl = urlPublica.publicUrl;
+
         }
 
         const dados = {
@@ -1107,6 +1274,7 @@ window.salvarEnigma = async function() {
         let id = enigmaEmEdicao;
 
         if (id) {
+
             const { error } = await supabase
                 .from("enigmas")
                 .update(dados)
@@ -1115,7 +1283,9 @@ window.salvarEnigma = async function() {
             if (error) {
                 throw error;
             }
+
         } else {
+
             const { data, error } = await supabase
                 .from("enigmas")
                 .insert(dados)
@@ -1127,6 +1297,7 @@ window.salvarEnigma = async function() {
             }
 
             id = data.id;
+
         }
 
         const { error: erroResposta } = await supabase
@@ -1140,8 +1311,6 @@ window.salvarEnigma = async function() {
             throw erroResposta;
         }
 
-        status.textContent = "Enigma salvo com sucesso!";
-
         window.limparFormularioEnigma();
 
         status.textContent = "Enigma salvo com sucesso!";
@@ -1149,11 +1318,14 @@ window.salvarEnigma = async function() {
         await carregarEnigmasAdmin();
 
     } catch (error) {
+
         console.error(error);
 
         status.textContent =
             "Erro ao salvar: " + (error.message || "erro desconhecido");
+
     }
+
 };
 
 /* VOLTAR AO MENU */
@@ -1188,9 +1360,9 @@ async function verificarConfirmacao() {
 
             mostrarPagina("menu");
 
-            if (resultadoAdmin === "admin") {
+            await atualizarAcessoAdmin();
 
-                await atualizarAcessoAdmin();
+            if (resultadoAdmin === "admin") {
 
                 alert("Acesso administrativo ativado com sucesso!");
 
