@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -310,49 +311,6 @@ body {
     flex-shrink: 0;
 }
 
-/* CELULAR */
-
-@media (max-width: 600px) {
-    .titulo {
-        font-size: clamp(25px, 7vw, 34px);
-        letter-spacing: 1px;
-    }
-
-    .titulo-menu {
-        font-size: clamp(24px, 7vw, 40px);
-        letter-spacing: 1px;
-    }
-
-    #login {
-        gap: 20px;
-    }
-
-    #menu {
-        gap: 25px;
-        justify-content: flex-start;
-        padding-top: 45px;
-        padding-bottom: 35px;
-    }
-
-    .botao-menu {
-        font-size: 13px;
-    }
-
-    .titulo-investigadores {
-        font-size: clamp(23px, 6vw, 34px);
-    }
-
-    #regras {
-        padding: 15px 12px;
-        gap: 12px;
-    }
-
-    #imagemRegras {
-        max-width: 100%;
-        max-height: calc(100dvh - 90px);
-    }
-}
-
 /* PAINEL ADMINISTRATIVO */
 
 #painelAdmin {
@@ -485,7 +443,48 @@ body {
     object-fit: contain;
 }
 
+/* CELULAR */
+
 @media (max-width: 600px) {
+    .titulo {
+        font-size: clamp(25px, 7vw, 34px);
+        letter-spacing: 1px;
+    }
+
+    .titulo-menu {
+        font-size: clamp(24px, 7vw, 40px);
+        letter-spacing: 1px;
+    }
+
+    #login {
+        gap: 20px;
+    }
+
+    #menu {
+        gap: 25px;
+        justify-content: flex-start;
+        padding-top: 45px;
+        padding-bottom: 35px;
+    }
+
+    .botao-menu {
+        font-size: 13px;
+    }
+
+    .titulo-investigadores {
+        font-size: clamp(23px, 6vw, 34px);
+    }
+
+    #regras {
+        padding: 15px 12px;
+        gap: 12px;
+    }
+
+    #imagemRegras {
+        max-width: 100%;
+        max-height: calc(100dvh - 90px);
+    }
+
     #painelAdmin {
         padding: 22px 12px;
     }
@@ -499,7 +498,6 @@ body {
         padding: 9px;
     }
 }
-
 </style>
 </head>
 
@@ -579,9 +577,12 @@ body {
             INVESTIGADORES REGISTRADOS
         </button>
 
-        <button class="botao-menu" id="botaoPainelAdmin"
-            type="button" style="display:none" onclick="abrirPainelAdmin()">
-            PAINEL ADMINISTRATIVO
+        <button class="botao-menu"
+            id="botaoPainelAdmin"
+            type="button"
+            style="display:none"
+            onclick="ativarPainelAdmin()">
+            ATIVAR / ABRIR PAINEL ADMINISTRATIVO
         </button>
 
         <button class="botao-menu"
@@ -762,27 +763,83 @@ async function atualizarAcessoAdmin() {
 
     const botao = document.getElementById("botaoPainelAdmin");
 
-    const { data: sessao } = await supabase.auth.getSession();
+    const { data: sessao, error: erroSessao } =
+        await supabase.auth.getSession();
 
-    if (!sessao.session) {
+    if (erroSessao || !sessao.session) {
         botao.style.display = "none";
         return false;
     }
+
+    /*
+       O botão fica visível para qualquer usuário logado.
+       A permissão real continua sendo verificada pelo Supabase.
+    */
+
+    botao.style.display = "block";
 
     const { data, error } = await supabase.rpc("is_admin");
 
     if (error) {
         console.error("Erro ao verificar administrador:", error);
-        botao.style.display = "none";
+        botao.textContent = "ATIVAR / ABRIR PAINEL ADMINISTRATIVO";
         return false;
     }
 
     const autorizado = data === true;
 
-    botao.style.display = autorizado ? "block" : "none";
+    botao.textContent = autorizado
+        ? "PAINEL ADMINISTRATIVO"
+        : "ATIVAR PAINEL ADMINISTRATIVO";
 
     return autorizado;
 }
+
+/* ATIVAR ADMINISTRADOR MANUALMENTE */
+
+window.ativarPainelAdmin = async function() {
+
+    const { data: sessao, error: erroSessao } =
+        await supabase.auth.getSession();
+
+    if (erroSessao || !sessao.session) {
+        alert("Entre na sua conta primeiro.");
+        return;
+    }
+
+    const jaAdmin = await atualizarAcessoAdmin();
+
+    if (jaAdmin) {
+        await window.abrirPainelAdmin();
+        return;
+    }
+
+    const senha = prompt("Digite a senha administrativa:");
+
+    if (!senha) return;
+
+    const { data, error } = await supabase.rpc(
+        "claim_admin",
+        { p_password: senha }
+    );
+
+    if (error) {
+        console.error("Erro ao ativar administrador:", error);
+        alert("Erro ao ativar administrador: " + error.message);
+        return;
+    }
+
+    if (data !== true) {
+        alert("Senha incorreta ou acesso não autorizado.");
+        return;
+    }
+
+    alert("Acesso administrativo ativado!");
+
+    await atualizarAcessoAdmin();
+    await window.abrirPainelAdmin();
+
+};
 
 /* ABRIR CADASTRO */
 
