@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -1098,9 +1097,7 @@ function atualizarOrbita() {
     const e = enigmasPublicos.find(x => Number(x.ordem) === n);
     return e && progressoInvestigador.has(e.id);
   });
-  document.getElementById("centroOrbita").textContent = cinco ? "INSÍGNIA
-RECONSTITUÍDA" : "INSÍGNIA
-INCOMPLETA";
+  document.getElementById("centroOrbita").textContent = cinco ? "INSÍGNIA\nRECONSTITUÍDA" : "INSÍGNIA\nINCOMPLETA";
 }
 
 function renderizarPerguntas() {
