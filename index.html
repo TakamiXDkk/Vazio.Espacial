@@ -416,6 +416,7 @@ body {
 #informacaoFinal { display:none; position:fixed; inset:0; min-height:100vh; min-height:100dvh; overflow-y:auto; background:#f1eee5; color:#29251d; flex-direction:column; align-items:center; justify-content:center; padding:28px 18px 40px; gap:22px; }
 #informacaoFinal p { max-width:760px; text-align:center; line-height:1.7; white-space:pre-wrap; }
 #totalPontosFinal { font:normal 26px Georgia,serif; color:#92713a; text-align:center; }
+#imagemInformacaoFinal { display:none; max-width:min(600px,90vw); max-height:55vh; object-fit:contain; border:1px solid #a9823f; }
 
 </style>
 </head>
@@ -595,6 +596,7 @@ window.abrirLogin = window.abrirLogin || function() {
 <section id="informacaoFinal">
   <div class="linha"></div>
   <h1 class="inv-titulo">INVESTIGAÇÃO CONCLUÍDA</h1>
+  <img id="imagemInformacaoFinal" alt="Imagem das informações finais">
   <p id="textoInformacaoFinal">O registro final ainda não foi acrescentado.</p>
   <div id="totalPontosFinal">PONTUAÇÃO TOTAL: calculando...</div>
   <p id="statusEmailFinal" class="inv-sub">Sua investigação foi concluída. A organização já pode consultar sua pontuação.</p>
@@ -621,21 +623,35 @@ window.abrirLogin = window.abrirLogin || function() {
                     <input id="enigmaOrdem" type="number" value="1" min="1" max="6" step="1">
                 </div>
                 <div>
-                    <label for="enigmaImagem">IMAGEM (OPCIONAL)</label>
+                    <label for="enigmaImagem">IMAGEM DO ENIGMA (OPCIONAL)</label>
                     <input id="enigmaImagem" type="file" accept="image/*">
+                </div>
+                <div>
+                    <label for="enigmaImagemFragmento">IMAGEM DAS INFORMAÇÕES DO FRAGMENTO (OPCIONAL)</label>
+                    <input id="enigmaImagemFragmento" type="file" accept="image/*">
                 </div>
             </div>
             <label class="admin-check"><input id="enigmaPublicado" type="checkbox"> Publicar imediatamente</label>
-            <img id="enigmaImagemAtual" class="admin-imagem-atual" alt="Imagem atual" style="display:none">
+            <div class="admin-linha">
+                <div>
+                    <small>Imagem usada no enigma:</small>
+                    <img id="enigmaImagemAtual" class="admin-imagem-atual" alt="Imagem atual do enigma" style="display:none">
+                </div>
+                <div>
+                    <small>Imagem que aparece ao abrir o fragmento:</small>
+                    <img id="enigmaImagemFragmentoAtual" class="admin-imagem-atual" alt="Imagem atual das informações do fragmento" style="display:none">
+                </div>
+            </div>
             <div class="admin-linha">
                 <button class="admin-botao" type="button" onclick="salvarEnigma()">SALVAR ENIGMA</button>
                 <button class="admin-botao" type="button" onclick="limparFormularioEnigma()">LIMPAR</button>
             </div>
+            <p class="admin-status">A primeira imagem aparece no enigma. A segunda aparece quando o jogador abre as informações do fragmento depois de resolver o enigma.</p>
             <p id="statusAdmin" class="admin-status"></p>
         </div>
         <div class="admin-card">
             <h2>Enigmas cadastrados</h2>
-            <p class="admin-status">Os enigmas publicados ficam disponíveis para a área pública quando ela for ativada. As respostas permanecem privadas.</p>
+            <p class="admin-status">As respostas permanecem privadas. Cada enigma pode ter uma imagem própria para a tela do enigma e outra imagem para as informações do fragmento.</p>
             <div id="listaAdminEnigmas"></div>
             <hr class="linha-dourada">
             <h2>PONTUAÇÃO DOS INVESTIGADORES</h2>
@@ -925,6 +941,7 @@ window.abrirInvestigadores = async function() {
 ========================================= */
 let enigmaEmEdicao = null;
 let imagemAtualUrl = null;
+let imagemFragmentoAtualUrl = null;
 
 window.abrirPainelAdmin = async function() {
     const autorizado = await atualizarAcessoAdmin();
@@ -939,14 +956,17 @@ window.abrirPainelAdmin = async function() {
 window.limparFormularioEnigma = function() {
     enigmaEmEdicao = null;
     imagemAtualUrl = null;
+    imagemFragmentoAtualUrl = null;
     document.getElementById("tituloFormularioAdmin").textContent = "Novo enigma";
     document.getElementById("enigmaTitulo").value = "";
     document.getElementById("enigmaEnunciado").value = "";
     document.getElementById("enigmaResposta").value = "";
     document.getElementById("enigmaOrdem").value = "1";
     document.getElementById("enigmaImagem").value = "";
+    document.getElementById("enigmaImagemFragmento").value = "";
     document.getElementById("enigmaPublicado").checked = false;
     document.getElementById("enigmaImagemAtual").style.display = "none";
+    document.getElementById("enigmaImagemFragmentoAtual").style.display = "none";
     document.getElementById("statusAdmin").textContent = "";
 };
 
@@ -955,7 +975,7 @@ async function carregarEnigmasAdmin() {
     lista.textContent = "Carregando...";
     const { data, error } = await supabase
         .from("enigmas")
-        .select("id,titulo,enunciado,imagem_url,ordem,publicado,created_at")
+        .select("id,titulo,enunciado,imagem_url,imagem_fragmento_url,ordem,publicado,created_at")
         .order("ordem", { ascending: true });
     if (error) {
         console.error(error);
@@ -995,7 +1015,7 @@ async function carregarEnigmasAdmin() {
 
 async function editarEnigma(id) {
     const { data: enigma, error } = await supabase.from("enigmas")
-        .select("id,titulo,enunciado,imagem_url,ordem,publicado")
+        .select("id,titulo,enunciado,imagem_url,imagem_fragmento_url,ordem,publicado")
         .eq("id", id).single();
     if (error) { alert("Erro ao abrir enigma: " + error.message); return; }
     const { data: resposta, error: erroResposta } = await supabase
@@ -1005,6 +1025,7 @@ async function editarEnigma(id) {
     }
     enigmaEmEdicao = id;
     imagemAtualUrl = enigma.imagem_url;
+    imagemFragmentoAtualUrl = enigma.imagem_fragmento_url || null;
     document.getElementById("tituloFormularioAdmin").textContent = "Editar enigma";
     document.getElementById("enigmaTitulo").value = enigma.titulo;
     document.getElementById("enigmaEnunciado").value = enigma.enunciado;
@@ -1012,9 +1033,13 @@ async function editarEnigma(id) {
     document.getElementById("enigmaOrdem").value = enigma.ordem;
     document.getElementById("enigmaPublicado").checked = enigma.publicado;
     document.getElementById("enigmaImagem").value = "";
+    document.getElementById("enigmaImagemFragmento").value = "";
     const img = document.getElementById("enigmaImagemAtual");
     if (imagemAtualUrl) { img.src = imagemAtualUrl; img.style.display = "block"; }
     else { img.style.display = "none"; }
+    const imgFragmento = document.getElementById("enigmaImagemFragmentoAtual");
+    if (imagemFragmentoAtualUrl) { imgFragmento.src = imagemFragmentoAtualUrl; imgFragmento.style.display = "block"; }
+    else { imgFragmento.style.display = "none"; }
     document.getElementById("statusAdmin").textContent = "Editando: " + enigma.titulo;
     document.getElementById("painelAdmin").scrollTo({top:0,behavior:"smooth"});
 }
@@ -1041,6 +1066,7 @@ window.salvarEnigma = async function() {
     const ordem = Number(document.getElementById("enigmaOrdem").value);
     const publicado = document.getElementById("enigmaPublicado").checked;
     const arquivo = document.getElementById("enigmaImagem").files[0];
+    const arquivoFragmento = document.getElementById("enigmaImagemFragmento").files[0];
     if (!titulo || !enunciado || !resposta) {
         status.textContent = "Preencha título, enunciado e resposta correta."; return;
     }
@@ -1049,6 +1075,7 @@ window.salvarEnigma = async function() {
     }
     status.textContent = "Salvando...";
     let imagemUrl = imagemAtualUrl;
+    let imagemFragmentoUrl = imagemFragmentoAtualUrl;
     try {
         if (arquivo) {
             if (!arquivo.type.startsWith("image/")) throw new Error("Escolha um arquivo de imagem válido.");
@@ -1060,7 +1087,17 @@ window.salvarEnigma = async function() {
             const { data: urlPublica } = supabase.storage.from("enigmas").getPublicUrl(caminho);
             imagemUrl = urlPublica.publicUrl;
         }
-        const dados = { titulo, enunciado, ordem, publicado, imagem_url:imagemUrl };
+        if (arquivoFragmento) {
+            if (!arquivoFragmento.type.startsWith("image/")) throw new Error("Escolha uma imagem válida para as informações do fragmento.");
+            if (arquivoFragmento.size > 8 * 1024 * 1024) throw new Error("A imagem do fragmento deve ter no máximo 8 MB.");
+            const extensaoFragmento = (arquivoFragmento.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "");
+            const caminhoFragmento = "fragmentos/" + crypto.randomUUID() + "." + extensaoFragmento;
+            const { error: erroUploadFragmento } = await supabase.storage.from("enigmas").upload(caminhoFragmento, arquivoFragmento, { upsert:false, contentType:arquivoFragmento.type });
+            if (erroUploadFragmento) throw erroUploadFragmento;
+            const { data: urlPublicaFragmento } = supabase.storage.from("enigmas").getPublicUrl(caminhoFragmento);
+            imagemFragmentoUrl = urlPublicaFragmento.publicUrl;
+        }
+        const dados = { titulo, enunciado, ordem, publicado, imagem_url:imagemUrl, imagem_fragmento_url:imagemFragmentoUrl };
         let id = enigmaEmEdicao;
         if (id) {
             const { error } = await supabase.from("enigmas").update(dados).eq("id", id);
@@ -1142,7 +1179,7 @@ async function carregarInvestigacao() {
   const lista = document.getElementById("listaPerguntas");
   lista.innerHTML = "<p class='inv-sub'>Carregando enigmas...</p>";
   const { data: enigmas, error } = await supabase.from("enigmas")
-    .select("id,titulo,enunciado,imagem_url,ordem")
+    .select("id,titulo,enunciado,imagem_url,imagem_fragmento_url,ordem")
     .eq("publicado", true).order("ordem", {ascending:true});
   if (error) { lista.textContent = "Não foi possível carregar os enigmas: " + error.message; return; }
   enigmasPublicos = enigmas || [];
@@ -1203,6 +1240,15 @@ function renderizarPerguntas() {
 }
 
 function abrirInformacaoFinal() {
+  const enigmaFinal = enigmasPublicos.find(e => Number(e.ordem) === 6);
+  const imagemFinal = document.getElementById("imagemInformacaoFinal");
+  if (enigmaFinal && enigmaFinal.imagem_fragmento_url) {
+    imagemFinal.src = enigmaFinal.imagem_fragmento_url;
+    imagemFinal.style.display = "block";
+  } else {
+    imagemFinal.removeAttribute("src");
+    imagemFinal.style.display = "none";
+  }
   document.getElementById("textoInformacaoFinal").textContent = informacaoFinal;
   document.getElementById("totalPontosFinal").textContent = "PONTUAÇÃO TOTAL: " + pontosTotaisInvestigador + " PONTOS";
   mostrarPagina("informacaoFinal");
@@ -1255,7 +1301,7 @@ window.abrirFragmento = function(numero) {
   const enigma = enigmasPublicos.find(e => Number(e.ordem) === numero);
   if (!enigma || !progressoInvestigador.has(enigma.id)) return;
   document.getElementById("tituloFragmentoLore").textContent="FRAGMENTO "+numero+" RECUPERADO";
-  document.getElementById("imagemFragmentoLore").src=FRAGMENTOS_EMBUTIDOS[numero];
+  document.getElementById("imagemFragmentoLore").src=enigma.imagem_fragmento_url || FRAGMENTOS_EMBUTIDOS[numero];
   document.getElementById("textoFragmentoLore").textContent=fragmentosLore[numero];
   mostrarPagina("fragmentoLore");
 };
