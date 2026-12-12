@@ -597,7 +597,7 @@ window.abrirLogin = window.abrirLogin || function() {
   <h1 class="inv-titulo">INVESTIGAÇÃO CONCLUÍDA</h1>
   <p id="textoInformacaoFinal">O registro final ainda não foi acrescentado.</p>
   <div id="totalPontosFinal">PONTUAÇÃO TOTAL: calculando...</div>
-  <p id="statusEmailFinal" class="inv-sub">Sua conclusão foi registrada.</p>
+  <p id="statusEmailFinal" class="inv-sub">Sua investigação foi concluída. A organização já pode consultar sua pontuação.</p>
   <button class="inv-voltar" onclick="voltarInvestigacao()">VOLTAR À INVESTIGAÇÃO</button>
 </section>
 
@@ -637,6 +637,11 @@ window.abrirLogin = window.abrirLogin || function() {
             <h2>Enigmas cadastrados</h2>
             <p class="admin-status">Os enigmas publicados ficam disponíveis para a área pública quando ela for ativada. As respostas permanecem privadas.</p>
             <div id="listaAdminEnigmas"></div>
+            <hr class="linha-dourada">
+            <h2>PONTUAÇÃO DOS INVESTIGADORES</h2>
+            <p class="admin-ajuda">Somente a organização consegue consultar esta tabela.</p>
+            <button type="button" onclick="carregarPontuacaoAdmin()">ATUALIZAR PONTUAÇÕES</button>
+            <div id="listaPontuacaoAdmin">Clique em atualizar para consultar a pontuação.</div>
         </div>
         <button class="botao-menu" type="button" onclick="voltarMenu()">VOLTAR AO MENU</button>
     </div>
@@ -1079,6 +1084,24 @@ window.salvarEnigma = async function() {
 };
 
 
+/* PONTUACAO GERAL - ADMIN */
+window.carregarPontuacaoAdmin = async function() {
+  const area = document.getElementById("listaPontuacaoAdmin");
+  area.textContent = "Carregando pontuações...";
+  const autorizado = await atualizarAcessoAdmin();
+  if (!autorizado) { area.textContent = "Acesso não autorizado."; return; }
+  const { data, error } = await supabase.rpc("pontuacao_jogadores_admin");
+  if (error) { console.error(error); area.textContent = "Não foi possível carregar as pontuações: " + error.message; return; }
+  if (!data || !data.length) { area.textContent = "Nenhum investigador possui pontuação registrada ainda."; return; }
+  const tabela = document.createElement("table");
+  tabela.style.width = "100%"; tabela.style.borderCollapse = "collapse";
+  const cab = document.createElement("tr");
+  ["INVESTIGADOR", "E-MAIL", "PONTOS"].forEach(t => { const th=document.createElement("th"); th.textContent=t; th.style.cssText="padding:10px;border-bottom:1px solid #a9823f;color:#c19b58;text-align:left;"; cab.appendChild(th); });
+  tabela.appendChild(cab);
+  data.forEach(j => { const tr=document.createElement("tr"); [j.username||"Sem nome",j.email||"—",String(j.pontos_totais||0)].forEach((v,i)=>{ const td=document.createElement("td"); td.textContent=v; td.style.cssText="padding:10px;border-bottom:1px solid #666;color:#eee;"; if(i===2) td.style.fontWeight="bold"; tr.appendChild(td); }); tabela.appendChild(tr); });
+  area.innerHTML=""; area.appendChild(tabela);
+};
+
 /* INVESTIGACAO DOS ENIGMAS */
 let enigmasPublicos = [];
 let progressoInvestigador = new Set();
@@ -1183,23 +1206,9 @@ function abrirInformacaoFinal() {
   document.getElementById("textoInformacaoFinal").textContent = informacaoFinal;
   document.getElementById("totalPontosFinal").textContent = "PONTUAÇÃO TOTAL: " + pontosTotaisInvestigador + " PONTOS";
   mostrarPagina("informacaoFinal");
-  enviarEmailConclusao();
+  document.getElementById("statusEmailFinal").textContent = "Sua investigação foi concluída. Sua pontuação foi registrada.";
 }
 
-async function enviarEmailConclusao() {
-  const status = document.getElementById("statusEmailFinal");
-  status.textContent = "Registrando o envio do e-mail de conclusão...";
-  try {
-    const { data, error } = await supabase.functions.invoke("email-conclusao", { body: {} });
-    if (error) throw error;
-    status.textContent = data?.ja_enviado
-      ? "Seu e-mail de conclusão já foi enviado anteriormente."
-      : "E-mail de conclusão enviado para seu endereço cadastrado.";
-  } catch (error) {
-    console.error("Falha no e-mail de conclusão:", error);
-    status.textContent = "Sua conclusão e pontuação foram registradas. O e-mail não pôde ser enviado agora.";
-  }
-}
 
 function criarCardPergunta(enigma, lista) {
   const resolvido = progressoInvestigador.has(enigma.id);
